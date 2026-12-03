@@ -11,6 +11,30 @@ const INSECURE_JWT_SECRETS = [
   'changeme',
 ];
 
+// Database passwords that are public (committed in this repo's history or placeholders).
+const INSECURE_DB_PASSWORDS = [
+  'beardpass123',
+  'change_this_to_a_random_password',
+  'secure_password_123',
+  'password',
+  'postgres',
+  'changeme',
+];
+
+/**
+ * Database password in use: POSTGRES_PASSWORD if set, otherwise the password
+ * inside DATABASE_URL (docker-compose passes the backend only DATABASE_URL).
+ */
+function getDbPassword() {
+  if (process.env.POSTGRES_PASSWORD) return process.env.POSTGRES_PASSWORD;
+  if (!process.env.DATABASE_URL) return '';
+  try {
+    return decodeURIComponent(new URL(process.env.DATABASE_URL).password || '');
+  } catch {
+    return '';
+  }
+}
+
 function validateEnv() {
   const errors = [];
   const warnings = [];
@@ -41,6 +65,10 @@ function validateEnv() {
     );
   }
 
+  // --- Database password strength ---
+  const dbPassword = getDbPassword();
+  const dbPasswordInsecure = dbPassword && INSECURE_DB_PASSWORDS.includes(dbPassword.toLowerCase());
+
   // --- AI API keys (warn if missing, don't block) ---
   if (!process.env.CLAUDE_API_KEY || process.env.CLAUDE_API_KEY === 'your_claude_api_key_here') {
     if (process.env.USE_MOCK_AI !== 'true') {
@@ -60,9 +88,11 @@ function validateEnv() {
       errors.push('FRONTEND_URL must be set to a real domain in production (not localhost).');
     }
 
-    if (process.env.POSTGRES_PASSWORD === 'beardpass123') {
-      errors.push('POSTGRES_PASSWORD is set to the default value. Use a strong password in production.');
+    if (dbPasswordInsecure) {
+      errors.push('Database password is a known default value. Use a strong password in production (openssl rand -hex 24).');
     }
+  } else if (dbPasswordInsecure) {
+    warnings.push('Database password is a known default value. Fine for local development only.');
   }
 
   // --- Output ---
@@ -84,3 +114,4 @@ function validateEnv() {
 }
 
 module.exports = validateEnv;
+module.exports.getDbPassword = getDbPassword;

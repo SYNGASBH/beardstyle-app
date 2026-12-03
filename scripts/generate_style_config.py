@@ -61,12 +61,16 @@ except ImportError:
     print("ERROR: psycopg2 not installed. Run: pip install psycopg2-binary")
     sys.exit(1)
 
+if not os.environ.get("POSTGRES_PASSWORD"):
+    print("ERROR: set POSTGRES_PASSWORD (same value as in .env)")
+    sys.exit(1)
+
 DB_CONFIG = {
     "host": os.environ.get("POSTGRES_HOST", "localhost"),
     "port": int(os.environ.get("POSTGRES_PORT", "5433")),
     "dbname": os.environ.get("POSTGRES_DB", "beard_style_db"),
     "user": os.environ.get("POSTGRES_USER", "bearduser"),
-    "password": os.environ.get("POSTGRES_PASSWORD", "beardpass123"),
+    "password": os.environ["POSTGRES_PASSWORD"],
 }
 
 

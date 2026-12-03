@@ -256,7 +256,7 @@ Za implementaciju preostalih komponenti:
 
 ## 📝 Notes
 
-- Passwords u seed data su bcrypt hashed sa demo parolom `demo123`
+- Demo korisnici (lozinka `demo123`) se kreiraju samo uz `SEED_DEMO_USERS=true`, samo za lokalni razvoj
 - JWT token expiration je 7 dana
 - File upload limit je 10MB
 - Rate limiting: 100 requests / 15 minuta

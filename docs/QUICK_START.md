@@ -91,6 +91,9 @@ npm start
 
 ## Test Accounts (iz seed data)
 
+> Kreiraju se samo ako je `SEED_DEMO_USERS=true` u `.env` pri prvoj inicijalizaciji baze.
+> Samo za lokalni razvoj: lozinka `demo123` je javna.
+
 ### User Account
 - Email: `demo@example.com`
 - Password: `demo123`

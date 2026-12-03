@@ -1,13 +1,20 @@
+import os
+import sys
+
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
+if not os.environ.get("POSTGRES_PASSWORD"):
+    print("ERROR: set POSTGRES_PASSWORD (same value as in .env)")
+    sys.exit(1)
+
 # Postavke za beard_style_db na portu 5433
 DB_CONFIG = {
-    "host": "localhost",
-    "database": "beard_style_db",
-    "user": "bearduser",
-    "password": "beardpass123",
-    "port": "5433"
+    "host": os.environ.get("POSTGRES_HOST", "localhost"),
+    "database": os.environ.get("POSTGRES_DB", "beard_style_db"),
+    "user": os.environ.get("POSTGRES_USER", "bearduser"),
+    "password": os.environ["POSTGRES_PASSWORD"],
+    "port": os.environ.get("POSTGRES_PORT", "5433"),
 }
 
 def generate_prompt_list():

@@ -25,7 +25,7 @@ describe('validateEnv', () => {
   const validEnv = {
     JWT_SECRET: 'a'.repeat(64),
     POSTGRES_USER: 'bearduser',
-    POSTGRES_PASSWORD: 'beardpass123',
+    POSTGRES_PASSWORD: 'a1b2c3d4e5f6a1b2c3d4e5f6',
     POSTGRES_DB: 'beard_style_db',
     CLAUDE_API_KEY: 'sk-ant-test-key',
     REPLICATE_API_TOKEN: 'r8_testtoken',
@@ -91,5 +91,41 @@ describe('validateEnv', () => {
     process.env.FRONTEND_URL = 'https://beardstyle.app';
     process.env.POSTGRES_PASSWORD = 'beardpass123';
     expect(() => validateEnv()).toThrow('process.exit(1)');
+  });
+
+  test('fails in production when the default password is only in DATABASE_URL', () => {
+    Object.assign(process.env, validEnv);
+    delete process.env.POSTGRES_USER;
+    delete process.env.POSTGRES_PASSWORD;
+    delete process.env.POSTGRES_DB;
+    process.env.DATABASE_URL = 'postgresql://bearduser:beardpass123@postgres:5432/beard_style_db';
+    process.env.NODE_ENV = 'production';
+    process.env.FRONTEND_URL = 'https://beardstyle.app';
+    expect(() => validateEnv()).toThrow('process.exit(1)');
+  });
+
+  test('passes in production with a strong password in DATABASE_URL', () => {
+    Object.assign(process.env, validEnv);
+    delete process.env.POSTGRES_USER;
+    delete process.env.POSTGRES_PASSWORD;
+    delete process.env.POSTGRES_DB;
+    process.env.DATABASE_URL = 'postgresql://bearduser:9f8e7d6c5b4a9f8e7d6c5b4a@postgres:5432/beard_style_db';
+    process.env.NODE_ENV = 'production';
+    process.env.FRONTEND_URL = 'https://beardstyle.app';
+    expect(() => validateEnv()).not.toThrow();
+  });
+
+  test('only warns about a default database password outside production', () => {
+    Object.assign(process.env, validEnv);
+    process.env.NODE_ENV = 'development';
+    process.env.POSTGRES_PASSWORD = 'beardpass123';
+    expect(() => validateEnv()).not.toThrow();
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Database password'));
+  });
+
+  test('getDbPassword decodes the password from DATABASE_URL', () => {
+    delete process.env.POSTGRES_PASSWORD;
+    process.env.DATABASE_URL = 'postgresql://u:p%40ss@host:5432/db';
+    expect(validateEnv.getDbPassword()).toBe('p@ss');
   });
 });
