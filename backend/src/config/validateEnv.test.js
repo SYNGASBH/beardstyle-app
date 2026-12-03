@@ -25,7 +25,7 @@ describe('validateEnv', () => {
   const validEnv = {
     JWT_SECRET: 'a'.repeat(64),
     POSTGRES_USER: 'bearduser',
-    POSTGRES_PASSWORD: 'a1b2c3d4e5f6a1b2c3d4e5f6',
+    POSTGRES_PASSWORD: 'not-a-default-db-password',
     POSTGRES_DB: 'beard_style_db',
     CLAUDE_API_KEY: 'sk-ant-test-key',
     REPLICATE_API_TOKEN: 'r8_testtoken',
@@ -109,7 +109,7 @@ describe('validateEnv', () => {
     delete process.env.POSTGRES_USER;
     delete process.env.POSTGRES_PASSWORD;
     delete process.env.POSTGRES_DB;
-    process.env.DATABASE_URL = 'postgresql://bearduser:9f8e7d6c5b4a9f8e7d6c5b4a@postgres:5432/beard_style_db';
+    process.env.DATABASE_URL = 'postgresql://bearduser:not-a-default-db-password@postgres:5432/beard_style_db';
     process.env.NODE_ENV = 'production';
     process.env.FRONTEND_URL = 'https://beardstyle.app';
     expect(() => validateEnv()).not.toThrow();
