@@ -1,0 +1,7 @@
+# Reviewed false positives (placeholders, not real secrets). Format: gitleaks fingerprint.
+# "Bearer YOUR_TOKEN" examples in docs deleted later
+a40d9f707f3ec8ff44a3ff3f7159236acd6ddd36:AI_IMPLEMENTATION_SUMMARY.md:curl-auth-header:197
+a40d9f707f3ec8ff44a3ff3f7159236acd6ddd36:AI_IMPLEMENTATION_SUMMARY.md:curl-auth-header:202
+a40d9f707f3ec8ff44a3ff3f7159236acd6ddd36:QUICK_START_GUIDE.md:curl-auth-header:120
+# Random test value in validateEnv.test.js, replaced with a plain string in the next commit
+412e4924383fd93d88764f2b43151228f2c90be4:backend/src/config/validateEnv.test.js:generic-api-key:28

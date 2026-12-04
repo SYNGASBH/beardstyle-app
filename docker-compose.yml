@@ -5,18 +5,23 @@ services:
     container_name: beard_style_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: bearduser
-      POSTGRES_PASSWORD: beardpass123
-      POSTGRES_DB: beard_style_db
+      # All credentials come from .env (see .env.example). No defaults on purpose.
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      # Demo logins (password demo123) are created only when this is "true".
+      SEED_DEMO_USERS: ${SEED_DEMO_USERS:-false}
     ports:
-      - "5433:5432"
+      # Bound to localhost only, so the database is not reachable from the network.
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./database/seed-demo-users.sh:/docker-entrypoint-initdb.d/02-seed-demo-users.sh:ro
       - ./database/migrations:/docker-entrypoint-initdb.d/migrations
       - ./database/seeds:/docker-entrypoint-initdb.d/seeds
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U bearduser -d beard_style_db"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -31,8 +36,8 @@ services:
     environment:
       NODE_ENV: development
       PORT: 5000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-bearduser}:${POSTGRES_PASSWORD:-beardpass123}@postgres:5432/${POSTGRES_DB:-beard_style_db}
-      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3001}
       USE_MOCK_AI: ${USE_MOCK_AI:-true}
       REPLICATE_API_TOKEN: ${REPLICATE_API_TOKEN:-}

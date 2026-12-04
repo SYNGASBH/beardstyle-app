@@ -52,13 +52,14 @@ Uredi `.env` i popuni vrijednosti:
 ```env
 # Database
 POSTGRES_USER=bearduser
-POSTGRES_PASSWORD=beardpass123
+POSTGRES_PASSWORD=<openssl rand -hex 24>
+SEED_DEMO_USERS=true   # samo lokalno: demo korisnici, lozinka demo123
 POSTGRES_DB=beard_style_db
 
 # Backend
 NODE_ENV=development
 PORT=5000
-JWT_SECRET=promijeni_ovo_u_tajni_kljuc
+JWT_SECRET=<node -e "console.log(require('crypto').randomBytes(64).toString('hex'))">
 
 # CORS
 FRONTEND_URL=http://localhost:3000

@@ -365,15 +365,5 @@ SELECT 14, id FROM tags WHERE name IN ('Trendy', 'Hipster', 'Medium Maintenance'
 INSERT INTO beard_style_tags (beard_style_id, tag_id)
 SELECT 15, id FROM tags WHERE name IN ('Corporate', 'Professional', 'Medium Maintenance', 'Timeless');
 
--- ============================================
--- DEMO USERS (for testing)
--- ============================================
-
--- Password: demo123 (bcrypt hash)
-INSERT INTO users (email, password_hash, first_name, last_name, phone) VALUES
-('amel@syngasbh.com', '$2a$10$g9Tozm/HRJxdsXldYGsUoeskjHDQtWhA/4j/wm/rZ2vCUeGQZwj5.', 'Amel', 'Demo', '+387 61 234 567'),
-('demo@example.com', '$2a$10$g9Tozm/HRJxdsXldYGsUoeskjHDQtWhA/4j/wm/rZ2vCUeGQZwj5.', 'Demo', 'User', '+387 62 123 456');
-
--- Demo Salon Account
-INSERT INTO salon_accounts (salon_name, email, password_hash, phone, city, country, subscription_tier) VALUES
-('Frizerski Salon Premium', 'salon@example.com', '$2a$10$g9Tozm/HRJxdsXldYGsUoeskjHDQtWhA/4j/wm/rZ2vCUeGQZwj5.', '+387 33 123 456', 'Sarajevo', 'Bosnia and Herzegovina', 'premium');
+-- Demo users moved to database/seeds/demo_users.sql.
+-- They are loaded only when SEED_DEMO_USERS=true (see database/seed-demo-users.sh).
