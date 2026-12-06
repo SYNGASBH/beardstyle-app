@@ -1,3 +1,5 @@
+// Must stay first: initialises Sentry (no-op without SENTRY_DSN).
+require('./instrument');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -18,6 +20,7 @@ const salonRoutes = require('./routes/salonRoutes');
 
 // Import middleware
 const errorHandler = require('./middleware/errorHandler');
+const { setupErrorHandler: setupSentryErrorHandler } = require('./config/sentry');
 
 // Initialize Express app
 const app = express();
@@ -121,6 +124,8 @@ app.use((req, res) => {
 // ERROR HANDLING
 // ============================================
 
+// Sentry captures 5xx errors before our handler formats the response.
+setupSentryErrorHandler(app);
 app.use(errorHandler);
 
 // ============================================

@@ -13,6 +13,7 @@ Katalog identiteta sadrži 20 stilova; bosanski ID-evi i engleski slugovi podrž
 preko zajedničke tabele. Verdi, Bandholz, proširena kozja bradica i francuska vilica
 trenutno prikazuju označene ilustracije u pripremi umjesto crteža drugog stila.
 GitHub Actions provjerava katalog, testove i frontend build.
+Praćenje grešaka (Sentry, opcionalno) i testovi: [docs/monitoring.md](docs/monitoring.md).
 
 | Sloj | Stack |
 |---|---|

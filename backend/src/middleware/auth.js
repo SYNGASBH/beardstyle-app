@@ -67,7 +67,12 @@ const requireSalonTier = (minTier) => {
   return async (req, res, next) => {
     // Lazy-load Salon model to avoid circular deps
     const Salon = require('../models/Salon');
-    const salon = await Salon.findById(req.user.salonId);
+    let salon;
+    try {
+      salon = await Salon.findById(req.user.salonId);
+    } catch (error) {
+      return next(error); // Express 4 does not catch rejected async middleware
+    }
 
     if (!salon) {
       return res.status(404).json({ error: 'Salon not found' });

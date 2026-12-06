@@ -126,3 +126,47 @@ describe('optionalAuth', () => {
     expect(next).toHaveBeenCalled();
   });
 });
+
+describe('requireSalonTier', () => {
+  const { requireSalonTier } = require('./auth');
+  jest.mock('../models/Salon', () => ({ findById: jest.fn() }));
+  const Salon = require('../models/Salon');
+
+  function run(tier, salon) {
+    if (salon instanceof Error) Salon.findById.mockRejectedValueOnce(salon);
+    else Salon.findById.mockResolvedValueOnce(salon);
+    const req = { user: { salonId: 3 } };
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis() };
+    const next = jest.fn();
+    return requireSalonTier(tier)(req, res, next).then(() => ({ req, res, next }));
+  }
+
+  test('lets a premium salon use premium features', async () => {
+    const { req, next } = await run('premium', { subscription_tier: 'premium' });
+    expect(next).toHaveBeenCalledWith();
+    expect(req.salonTier).toBe('premium');
+  });
+
+  test('lets enterprise use premium features', async () => {
+    const { next } = await run('premium', { subscription_tier: 'enterprise' });
+    expect(next).toHaveBeenCalledWith();
+  });
+
+  test('blocks a basic salon with 403 and names both tiers', async () => {
+    const { res, next } = await run('premium', { subscription_tier: null });
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ requiredTier: 'premium', currentTier: 'basic' }));
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  test('returns 404 for an unknown salon', async () => {
+    const { res } = await run('basic', undefined);
+    expect(res.status).toHaveBeenCalledWith(404);
+  });
+
+  test('passes database errors to next instead of an unhandled rejection', async () => {
+    const error = new Error('db down');
+    const { next } = await run('premium', error);
+    expect(next).toHaveBeenCalledWith(error);
+  });
+});
