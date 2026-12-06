@@ -7,6 +7,12 @@ COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
+
+# Optional Sentry config, baked into the bundle at build time (empty = disabled)
+ARG REACT_APP_SENTRY_DSN=
+ARG REACT_APP_SENTRY_ENVIRONMENT=production
+ENV REACT_APP_SENTRY_DSN=$REACT_APP_SENTRY_DSN \
+    REACT_APP_SENTRY_ENVIRONMENT=$REACT_APP_SENTRY_ENVIRONMENT
 RUN npm run build
 
 # Stage 2: Nginx servira statičke fajlove

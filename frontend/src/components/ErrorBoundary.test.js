@@ -1,6 +1,9 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import ErrorBoundary from './ErrorBoundary';
+import { captureException } from '../sentry';
+
+jest.mock('../sentry', () => ({ captureException: jest.fn() }));
 
 // Suppress console.error from React error boundary internals
 beforeEach(() => {
@@ -69,5 +72,17 @@ describe('ErrorBoundary', () => {
     fireEvent.click(screen.getByText(/Pokušaj ponovo/i));
 
     expect(screen.getByText('Recovered')).toBeInTheDocument();
+  });
+
+  test('reports the crash to Sentry with the component stack', () => {
+    render(
+      <ErrorBoundary>
+        <BrokenComponent />
+      </ErrorBoundary>
+    );
+    expect(captureException).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Test crash' }),
+      { contexts: { react: { componentStack: expect.stringContaining('BrokenComponent') } } }
+    );
   });
 });

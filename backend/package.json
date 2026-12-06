@@ -20,6 +20,7 @@
   "license": "PROPRIETARY",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",
+    "@sentry/node": "^10.78.0",
     "axios": "^1.13.2",
     "bcryptjs": "^2.4.3",
     "compression": "^1.7.4",
@@ -45,5 +46,16 @@
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=9.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "coverageThreshold": {
+      "global": {
+        "statements": 42,
+        "branches": 38,
+        "functions": 36,
+        "lines": 42
+      }
+    }
   }
 }
