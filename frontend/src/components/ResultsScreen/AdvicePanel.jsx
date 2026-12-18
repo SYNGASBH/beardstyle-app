@@ -1,5 +1,6 @@
+import { ShapingSteps } from './ShapingSteps'
 import {
-  SHAPE_INSIGHTS, lengthGuide, translateTime, translateDifficulty, translateFrequency,
+  SHAPE_INSIGHTS, lengthGuide, guardFor, translateTime, translateDifficulty, translateFrequency,
 } from './resultsCopy'
 import styles from './ResultsScreen.module.css'
 
@@ -7,7 +8,7 @@ import styles from './ResultsScreen.module.css'
  * Personal styling advice from the AI analysis: what to emphasise,
  * where to keep length, and how much upkeep to expect.
  */
-export function AdvicePanel({ faceShape, advice, maintenance, notes }) {
+export function AdvicePanel({ faceShape, advice, maintenance, notes, styleName }) {
   const emphasize = advice?.emphasize || []
   const minimize = advice?.minimize || []
   const guide = lengthGuide(advice?.lengthGuidance)
@@ -23,17 +24,23 @@ export function AdvicePanel({ faceShape, advice, maintenance, notes }) {
   const hasAi = emphasize.length || minimize.length || guide.length || stats.length || products.length
   const insight = SHAPE_INSIGHTS[faceShape]
 
+  const steps = <ShapingSteps styleName={styleName} lengthGuidance={advice?.lengthGuidance} />
+
   if (!hasAi) {
     return (
-      <div className={styles.adviceEmpty}>
-        <p className={styles.adviceTitle}>Opšti savjet za ovaj oblik lica</p>
-        <p>{insight?.goal || 'Biraj stil prema karakteru i vremenu koje imaš za održavanje.'}</p>
+      <div className={styles.advice}>
+        {steps}
+        <div className={styles.adviceEmpty}>
+          <p className={styles.adviceTitle}>Opšti savjet za ovaj oblik lica</p>
+          <p>{insight?.goal || 'Biraj stil prema karakteru i vremenu koje imaš za održavanje.'}</p>
+        </div>
       </div>
     )
   }
 
   return (
     <div className={styles.advice}>
+      {steps}
       {(emphasize.length > 0 || minimize.length > 0) && (
         <div className={styles.adviceDuo}>
           <div className={`${styles.adviceCard} ${styles.adviceDo}`}>
@@ -49,7 +56,7 @@ export function AdvicePanel({ faceShape, advice, maintenance, notes }) {
 
       {guide.length > 0 && (
         <div className={styles.adviceCard}>
-          <p className={styles.adviceTitle}>Preporučena dužina po zoni</p>
+          <p className={styles.adviceTitle}>Preporučena dužina po zoni i nastavak trimera</p>
           {guide.map(g => (
             <div key={g.key} className={styles.lengthRow}>
               <span className={styles.lengthLabel}>{g.label}</span>
@@ -58,7 +65,10 @@ export function AdvicePanel({ faceShape, advice, maintenance, notes }) {
                   <span key={n} className={`${styles.lengthDot} ${g.level != null && n <= g.level ? styles.lengthDotOn : ''}`} />
                 ))}
               </div>
-              <span className={styles.lengthText}>{g.text}</span>
+              <span className={styles.lengthText}>
+                {g.text}
+                {guardFor(g.level) && <small>{guardFor(g.level).mm} · {guardFor(g.level).guard}</small>}
+              </span>
             </div>
           ))}
         </div>

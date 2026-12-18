@@ -1,19 +1,29 @@
 import { BeardIllustration } from './BeardIllustration'
+import { BlueprintOverlay, BlueprintLabels } from './BlueprintOverlay'
 import styles from './ResultsScreen.module.css'
 
 /**
  * Style sketch, or an honest "sketch coming" panel when no accurate
  * illustration exists yet (never another style's sketch).
+ * With `blueprint`, technical guide lines are drawn over the sketch.
  */
-export function StyleArt({ style, compact = false }) {
+export function StyleArt({ style, compact = false, blueprint = null }) {
   if (style.imageUrl && style.illustrationAvailable !== false) {
     return (
-      <img
-        src={style.imageUrl}
-        alt={style.name}
-        loading="lazy"
-        className={styles.artImg}
-      />
+      <div className={styles.artWrap}>
+        <img
+          src={style.imageUrl}
+          alt={style.name}
+          loading="lazy"
+          className={styles.artImg}
+        />
+        {blueprint && (
+          <>
+            <BlueprintOverlay zones={blueprint} />
+            <BlueprintLabels zones={blueprint} />
+          </>
+        )}
+      </div>
     )
   }
   return (

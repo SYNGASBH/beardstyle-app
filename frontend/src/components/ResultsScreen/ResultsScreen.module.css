@@ -33,8 +33,42 @@
   padding: 28px 20px 72px;
 }
 .heroInner {
+  position: relative;
+  z-index: 1;
   max-width: 1040px;
   margin: 0 auto;
+}
+
+/* Noir barbershop atmosphere: drifting smoke + film grain */
+.smoke {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.smoke span {
+  position: absolute;
+  width: 520px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.15), transparent);
+  filter: blur(30px);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.smoke span:nth-child(1) { left: -120px; top: 40px; }
+.smoke span:nth-child(2) { right: -160px; top: -60px; width: 640px; animation-duration: 34s; animation-delay: -8s; }
+.smoke span:nth-child(3) { left: 35%; bottom: -180px; width: 700px; opacity: 0.7; animation-duration: 40s; animation-delay: -16s; }
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(80px, -30px, 0) scale(1.15); }
+}
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .steps {
@@ -262,6 +296,7 @@
   animation: rise 0.55s 0.2s ease both;
 }
 .topArt {
+  font-size: 0; /* keeps blueprint labels compact */
   aspect-ratio: 1;
   border-radius: 16px;
   overflow: hidden;
@@ -547,6 +582,193 @@
 }
 
 /* ── Art ────────────────────────────────────────────────── */
+.artWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Technical blueprint over a style sketch */
+.blueprint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bpLine, .bpAxis, .bpLeader {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.bpLine {
+  stroke: #dc2626;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  animation: dash 1.2s ease both;
+}
+.bpAxis {
+  stroke: rgba(30, 64, 175, 0.55);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.bpLeader {
+  stroke: rgba(17, 24, 39, 0.55);
+  stroke-width: 1;
+}
+.bpDot { fill: #dc2626; }
+@keyframes dash {
+  from { stroke-dashoffset: 120; opacity: 0; }
+  to   { stroke-dashoffset: 0; opacity: 1; }
+}
+.bpLabels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.topArt .bpLabel { font-size: 9px; padding: 1px 4px; }
+.bpLabel {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #b91c1c;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.bpLabelMm {
+  color: #fff;
+  background: rgba(13, 21, 39, 0.85);
+  text-transform: none;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+.detailArtCol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.guideToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: 0;
+}
+.switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 8px;
+  background: #d6d3d1;
+  transition: background 0.2s;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.switchOn { background: #dc2626; }
+.switchOn::after { transform: translateX(12px); }
+
+/* ── How-to steps (infographic) ─────────────────────────── */
+.howto {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 24px;
+  color: #fff;
+  background:
+    radial-gradient(500px 240px at 100% 0%, rgba(234, 88, 12, 0.25), transparent 60%),
+    linear-gradient(160deg, #13203d, var(--navy-900));
+}
+.howtoHead { margin-bottom: 18px; }
+.howtoKicker {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #fb923c;
+}
+.howtoTitle {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 4px 0 0;
+}
+.howtoTitle em { font-style: normal; color: #fb923c; }
+.howtoList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  counter-reset: step;
+}
+.howtoStep {
+  position: relative;
+  padding: 16px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  animation: rise 0.45s ease both;
+}
+.howtoNum {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ea580c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.howtoIcon {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: #fdba74;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-bottom: 8px;
+}
+.howtoStepTitle {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.howtoText {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 0;
+}
+.lengthText small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-3);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
 .artImg {
   width: 100%;
   height: 100%;
@@ -734,7 +956,7 @@
 }
 .lengthRow {
   display: grid;
-  grid-template-columns: 90px 1fr 80px;
+  grid-template-columns: 90px 1fr 170px;
   align-items: center;
   gap: 12px;
   padding: 6px 0;
@@ -927,6 +1149,9 @@
 }
 
 /* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .howtoList { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 860px) {
   .heroGrid { grid-template-columns: 160px 1fr; gap: 24px; }
   .photoFrame { width: 160px; }
@@ -948,6 +1173,8 @@
   .cardBody { padding: 12px; }
   .cardActions { flex-direction: column; align-items: stretch; }
   .adviceDuo { grid-template-columns: 1fr; }
+  .howtoList { grid-template-columns: 1fr; }
+  .lengthRow { grid-template-columns: 70px 1fr 110px; }
   .tab { font-size: 12px; }
   .actionInner { flex-wrap: wrap; }
   .actionSelected { flex-basis: 100%; }

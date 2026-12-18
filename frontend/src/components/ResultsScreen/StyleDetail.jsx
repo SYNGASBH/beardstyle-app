@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { StyleArt } from './StyleArt'
 import { ScoreRing } from './ScoreRing'
 import styles from './ResultsScreen.module.css'
 
-export function StyleDetail({ style, rank, onBack, onRealistic }) {
+export function StyleDetail({ style, rank, zones, onBack, onRealistic }) {
+  const [guides, setGuides] = useState(true)
   const pros = style.keyBenefits?.length ? style.keyBenefits : style.pros || []
 
   return (
@@ -11,8 +13,15 @@ export function StyleDetail({ style, rank, onBack, onRealistic }) {
       <button className={styles.back} onClick={onBack}>&larr; Nazad na stilove</button>
 
       <div className={styles.detailHero}>
-        <div className={styles.detailIllus}>
-          <StyleArt style={style} />
+        <div className={styles.detailArtCol}>
+          <div className={styles.detailIllus}>
+            <StyleArt style={style} blueprint={guides ? zones : null} />
+          </div>
+          {style.imageUrl && style.illustrationAvailable !== false && (
+            <button className={styles.guideToggle} onClick={() => setGuides(g => !g)} aria-pressed={guides}>
+              <span className={`${styles.switch} ${guides ? styles.switchOn : ''}`} /> Tehničke vodilice
+            </button>
+          )}
         </div>
         <div className={styles.detailInfo}>
           {rank > 0 && <span className={styles.detailRank}>#{rank} preporuka</span>}

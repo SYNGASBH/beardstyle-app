@@ -9,7 +9,7 @@ import { ScoreRing } from './ScoreRing'
 import { StyleArt } from './StyleArt'
 import { userAPI } from '../../services/api'
 import {
-  SHAPE_NAMES_BS, SHAPE_INSIGHTS, profileTiles, rankStyles, effortLevel,
+  SHAPE_NAMES_BS, SHAPE_INSIGHTS, profileTiles, rankStyles, effortLevel, zoneMillimetres,
 } from './resultsCopy'
 import styles from './ResultsScreen.module.css'
 
@@ -34,6 +34,7 @@ export function ResultsScreen({ result, imageUrl, onSave, onShare, onReset, onRe
   const shapeName = SHAPE_NAMES_BS[aiAnalysis.faceShape] ?? aiAnalysis.faceShape
   const insight = SHAPE_INSIGHTS[aiAnalysis.faceShape]
   const tiles = profileTiles(aiAnalysis.characteristics)
+  const zones = zoneMillimetres(aiAnalysis.stylingAdvice?.lengthGuidance)
   const confidencePct = aiAnalysis.confidence ? Math.round(aiAnalysis.confidence * 100) : null
 
   const openDetail = (id) => {
@@ -74,6 +75,8 @@ export function ResultsScreen({ result, imageUrl, onSave, onShare, onReset, onRe
 
       {/* ── Hero: photo + face shape ─────────────────── */}
       <section className={styles.hero}>
+        <div className={styles.smoke} aria-hidden="true"><span /><span /><span /></div>
+        <div className={styles.grain} aria-hidden="true" />
         <div className={styles.heroInner}>
           <ol className={styles.steps} aria-label="Napredak">
             <li className={styles.stepDone}>Fotografija</li>
@@ -135,7 +138,7 @@ export function ResultsScreen({ result, imageUrl, onSave, onShare, onReset, onRe
         {topPick && (
           <section className={styles.topPick}>
             <div className={styles.topArt}>
-              <StyleArt style={topPick} />
+              <StyleArt style={topPick} blueprint={zones} />
             </div>
             <div className={styles.topInfo}>
               <span className={styles.ribbon}>★ Najbolji izbor za tebe</span>
@@ -214,6 +217,7 @@ export function ResultsScreen({ result, imageUrl, onSave, onShare, onReset, onRe
             <StyleDetail
               style={selectedStyle}
               rank={beardStyles.indexOf(selectedStyle) + 1}
+              zones={zones}
               onBack={() => setTab('stilovi')}
               onRealistic={onRealistic}
             />
@@ -225,6 +229,7 @@ export function ResultsScreen({ result, imageUrl, onSave, onShare, onReset, onRe
               advice={aiAnalysis.stylingAdvice}
               maintenance={aiAnalysis.maintenance}
               notes={aiAnalysis.additionalNotes}
+              styleName={selectedStyle?.name}
             />
           )}
 

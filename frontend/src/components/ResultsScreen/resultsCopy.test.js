@@ -30,3 +30,13 @@ test('profileTiles accepts a JSON string and translates values', () => {
     { key: 'sym', label: 'Simetrija', value: 'odlična' },
   ])
 })
+
+test('shaping steps and zone millimetres use the AI lengths', () => {
+  const { shapingSteps, zoneMillimetres } = require('./resultsCopy')
+  const g = { chin: 'medium', cheeks: 'short', mustache: 'medium' }
+  expect(zoneMillimetres(g)).toEqual({ chin: '9 mm', cheeks: '3 mm', mustache: '9 mm' })
+  const steps = shapingSteps(g)
+  expect(steps).toHaveLength(5)
+  expect(steps[1].text).toContain('9 mm (nastavak #3)')
+  expect(shapingSteps(null)[1].text).toContain('po želji')
+})

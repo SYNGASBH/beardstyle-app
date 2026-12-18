@@ -145,3 +145,61 @@ export function parseMaybeJson(value) {
   if (typeof value !== 'string') return value
   try { return JSON.parse(value) } catch { return null }
 }
+
+/** Trimmer guard for each length level (0 = clean … 4 = full). */
+const GUARDS = [
+  { mm: '0 mm', guard: 'bez nastavka' },
+  { mm: '3 mm', guard: 'nastavak #1' },
+  { mm: '9 mm', guard: 'nastavak #3' },
+  { mm: '19 mm', guard: 'nastavak #6' },
+  { mm: '25+ mm', guard: 'nastavak #8 / makaze' },
+]
+
+export function guardFor(level) {
+  return level == null ? null : GUARDS[Math.max(0, Math.min(4, level))]
+}
+
+/** Zone → mm map for the blueprint overlay, from the AI length guidance. */
+export function zoneMillimetres(lengthGuidance) {
+  return Object.fromEntries(
+    lengthGuide(lengthGuidance)
+      .filter(g => g.level != null)
+      .map(g => [g.key, guardFor(g.level).mm])
+  )
+}
+
+/** Five shaping steps, filled in with the AI's lengths where known. */
+export function shapingSteps(lengthGuidance) {
+  const g = Object.fromEntries(lengthGuide(lengthGuidance).map(r => [r.key, r]))
+  const at = (key, fallback) => {
+    const guard = guardFor(g[key]?.level)
+    return guard ? `${guard.mm} (${guard.guard})` : fallback
+  }
+  return [
+    {
+      icon: 'comb',
+      title: 'Priprema',
+      text: 'Operi i dobro osuši bradu, pa je raščešljaj nadolje u smjeru rasta.',
+    },
+    {
+      icon: 'trimmer',
+      title: 'Dužina',
+      text: `Brada ${at('chin', 'po želji')}, obrazi ${at('cheeks', 'kraće od brade')}. Kreni s dužim nastavkom i spuštaj se postepeno.`,
+    },
+    {
+      icon: 'cheek',
+      title: 'Linija obraza',
+      text: 'Zamisli liniju od zaliska do ugla usana. Sve iznad nje ukloni, ostavi prirodnu, blago zaobljenu ivicu.',
+    },
+    {
+      icon: 'neck',
+      title: 'Linija vrata',
+      text: 'U-linija dva prsta iznad Adamove jabučice, od ugla vilice do ugla vilice. Ispod nje obrij.',
+    },
+    {
+      icon: 'oil',
+      title: 'Brkovi i završnica',
+      text: `Brkovi ${at('mustache', 'do linije usne')}. Na kraju 3–4 kapi ulja, utrljaj i oblikuj četkom.`,
+    },
+  ]
+}
