@@ -79,10 +79,21 @@ const AIResultsPage = () => {
   // --- Loading state ---
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-red-600 mx-auto mb-4" />
-        <p className="text-gray-600">Analiziram vašu sliku pomoću AI...</p>
-        <p className="text-sm text-gray-500 mt-2">Ovo može potrajati 30–60 sekundi</p>
+      <div className="min-h-[70vh] flex items-center justify-center px-4 bg-gradient-to-b from-slate-900 to-slate-950 text-white">
+        <div className="text-center max-w-sm">
+          <div className="relative w-24 h-24 mx-auto mb-6">
+            <div className="absolute inset-0 rounded-full border-4 border-white/10" />
+            <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-amber-400 animate-spin" />
+            <div className="absolute inset-0 flex items-center justify-center text-3xl">🧔</div>
+          </div>
+          <p className="text-lg font-semibold">Analiziram tvoje lice…</p>
+          <ul className="mt-4 space-y-2 text-sm text-white/60 text-left inline-block">
+            <li className="animate-pulse">◦ Mjerim proporcije čela, jagodica i vilice</li>
+            <li className="animate-pulse [animation-delay:300ms]">◦ Određujem oblik lica</li>
+            <li className="animate-pulse [animation-delay:600ms]">◦ Biram stilove koji ti najbolje stoje</li>
+          </ul>
+          <p className="text-xs text-white/40 mt-4">Ovo može potrajati 30–60 sekundi</p>
+        </div>
       </div>
     )
   }

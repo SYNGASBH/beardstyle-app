@@ -1,54 +1,67 @@
-import { BeardIllustration } from './BeardIllustration'
+import { Link } from 'react-router-dom'
+import { StyleArt } from './StyleArt'
+import { ScoreRing } from './ScoreRing'
 import styles from './ResultsScreen.module.css'
 
-export function StyleDetail({ style, onBack, onRealistic }) {
+export function StyleDetail({ style, rank, onBack, onRealistic }) {
+  const pros = style.keyBenefits?.length ? style.keyBenefits : style.pros || []
+
   return (
     <div className={styles.detail}>
       <button className={styles.back} onClick={onBack}>&larr; Nazad na stilove</button>
 
       <div className={styles.detailHero}>
         <div className={styles.detailIllus}>
-          {style.imageUrl
-            ? <img src={style.imageUrl} alt={style.name}
-                   style={{ width: '100%', height: '100%',
-                            objectFit: 'cover', mixBlendMode: 'multiply' }} />
-            : <BeardIllustration shape={style.shape} size={96} />
-          }
+          <StyleArt style={style} />
         </div>
         <div className={styles.detailInfo}>
+          {rank > 0 && <span className={styles.detailRank}>#{rank} preporuka</span>}
           <h3 className={styles.detailName}>{style.name}</h3>
-          <p className={styles.detailWhy}>{style.why}</p>
+          <p className={styles.detailWhy}>{style.reasoning || style.why}</p>
+
+          {style.visualBalance && (
+            <div className={styles.balance}>
+              <span className={styles.balanceLabel}>Kako balansira lice</span>
+              <p>{style.visualBalance}</p>
+            </div>
+          )}
+
           <div className={styles.detailTags}>
-            {style.pros?.map((p, i) => (
-              <span key={i} className={`${styles.tag} ${styles.tagPro}`}>{p}</span>
+            {pros.map((p, i) => (
+              <span key={`p${i}`} className={styles.chipPro}>✓ {p}</span>
             ))}
             {style.cons?.map((c, i) => (
-              <span key={i} className={`${styles.tag} ${styles.tagCon}`}>{c}</span>
+              <span key={`c${i}`} className={styles.chipCon}>! {c}</span>
             ))}
           </div>
+
+          <div className={styles.topActions}>
+            {onRealistic && (
+              <button className={styles.btnGold} onClick={() => onRealistic(style)}>
+                Isprobaj na svojoj slici
+              </button>
+            )}
+            <Link className={styles.btnOutlineDark} to={`/ar-tryon?style=${encodeURIComponent(style.id)}`}>
+              📷 AR kamera
+            </Link>
+          </div>
         </div>
+        {style.matchScore != null && (
+          <div className={styles.detailScore}>
+            <ScoreRing value={style.matchScore} size={84} />
+            <span className={styles.topScoreLabel}>poklapanje</span>
+          </div>
+        )}
       </div>
 
-      {onRealistic && (
-        <button
-          className={styles.btnRealistic}
-          onClick={() => onRealistic(style)}
-        >
-          🎨 Generiši realističnu vizualizaciju
-        </button>
-      )}
-
-      {style.maintenance && (
+      {style.maintenance && Object.keys(style.maintenance).length > 0 && (
         <div className={styles.maintenance}>
-          <p className={styles.maintTitle}>Zahtjevnost odrzavanja</p>
+          <p className={styles.maintTitle}>Zahtjevnost održavanja</p>
           {Object.entries(style.maintenance).map(([label, val]) => (
             <div key={label} className={styles.maintRow}>
               <span className={styles.maintLabel}>{label}</span>
               <div className={styles.maintBarWrap}>
-                <div
-                  className={styles.maintBar}
-                  style={{ width: `${val}%` }}
-                />
+                <div className={styles.maintBar} style={{ width: `${val}%` }} />
               </div>
               <span className={styles.maintVal}>{val}%</span>
             </div>

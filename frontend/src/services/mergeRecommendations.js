@@ -60,6 +60,12 @@ function normalizeConfidence(aiData) {
   return num > 1 ? num / 100 : num
 }
 
+// DB columns may come back as JSON strings
+function parseMaybeJson(value) {
+  if (typeof value !== 'string') return value
+  try { return JSON.parse(value) } catch { return null }
+}
+
 function extractJson(text) {
   const stripped = text.replace(/```json\n?|\n?```/gi, '').trim()
   const match = stripped.match(/\{[\s\S]*\}/)
@@ -116,21 +122,26 @@ export function mergeRecommendations(claudeRawText) {
     const identity = styleIdentity.find(style => style.id === beardId)
     const techData = stylesById[identity?.slug || slug] || null
 
+    const hasScore = rec.matchScore != null && !isNaN(Number(rec.matchScore))
+
     return {
       // Unique id for React key + selection
       id:         beardId || `ai-${idx}`,
+      slug:       identity?.slug || slug || null,
       // Display fields (prefer beardStyles.js, fallback to Claude)
       name:       beardData?.name || rec.styleName,
       shape:      beardData?.shape || slug,
-      imageUrl:   beardData?.imageUrl || styleIdentity.find(s => s.id === beardId)?.imageUrl || null,
+      imageUrl:   beardData?.imageUrl || identity?.imageUrl || null,
+      // false for "Ilustracija u pripremi" placeholder sketches
+      illustrationAvailable: identity?.illustrationAvailable !== false,
       desc:       beardData?.desc || rec.reasoning?.slice(0, 100) || '',
-      matchLabel: `${rec.matchScore}% poklapanje`,
+      matchLabel: hasScore ? `${Math.round(Number(rec.matchScore))}% poklapanje` : (beardData?.matchLabel || ''),
       why:        beardData?.why || rec.reasoning || '',
       pros:       beardData?.pros || rec.keyBenefits || [],
       cons:       beardData?.cons || [],
       maintenance: beardData?.maintenance || null,
       // Raw AI data
-      matchScore:    rec.matchScore,
+      matchScore:    hasScore ? Math.round(Number(rec.matchScore)) : null,
       reasoning:     rec.reasoning,
       keyBenefits:   rec.keyBenefits || [],
       visualBalance: rec.visualBalance || '',
@@ -153,9 +164,11 @@ export function mergeRecommendations(claudeRawText) {
       .slice(0, 3 - mergedStyles.length)
       .map(s => ({
         id:          s.id,
+        slug:        s.slug,
         name:        s.name,
         shape:       s.shape,
         imageUrl:    s.imageUrl,
+        illustrationAvailable: s.illustrationAvailable !== false,
         desc:        s.desc,
         matchLabel:  s.matchLabel,
         why:         s.why,
@@ -173,7 +186,7 @@ export function mergeRecommendations(claudeRawText) {
   }
 
   // 5. Extract features from AI characteristics
-  const chars = aiData.facialCharacteristics || {}
+  const chars = parseMaybeJson(aiData.facialCharacteristics) || {}
   const features = [
     chars.jawlineStructure && `Vilica: ${chars.jawlineStructure}`,
     chars.cheekbones && `Jagodice: ${chars.cheekbones}`,
@@ -187,9 +200,9 @@ export function mergeRecommendations(claudeRawText) {
       rawShape:        rawShape,
       confidence:      normalizeConfidence(aiData),
       features:        features,
-      characteristics: aiData.facialCharacteristics || null,
-      stylingAdvice:   aiData.stylingAdvice || null,
-      maintenance:     aiData.maintenanceGuide || null,
+      characteristics: parseMaybeJson(aiData.facialCharacteristics) || null,
+      stylingAdvice:   parseMaybeJson(aiData.stylingAdvice) || null,
+      maintenance:     parseMaybeJson(aiData.maintenanceGuide) || null,
       additionalNotes: aiData.additionalNotes || '',
     },
     beardStyles: mergedStyles,
