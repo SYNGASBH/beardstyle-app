@@ -191,6 +191,9 @@ router.post('/recommend', async (req, res, next) => {
         stylingAdvice: aiAnalysis.styling_advice,
         maintenanceGuide: aiAnalysis.maintenance_guide,
         additionalNotes: aiAnalysis.additional_notes,
+        // Claude's own ranked picks with match scores; the results page
+        // otherwise falls back to generic per-shape styles
+        recommendedStyles: aiStyles,
       } : null,
       aiEnhanced: aiEnhancedRecommendations,
     });

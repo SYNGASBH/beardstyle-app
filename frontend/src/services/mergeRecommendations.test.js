@@ -16,3 +16,23 @@ test.each(identity)('$slug recommendations keep the correct style', style => {
   expect(result.beardStyles[0].imageUrl).toBe(style.imageUrl);
   expect(result.beardStyles[0].matched).toBe(true);
 });
+
+describe('results page data', () => {
+  it('keeps AI match scores and hides placeholder sketches', () => {
+    const r = mergeRecommendations({
+      faceShape: 'oval',
+      recommendedStyles: [
+        { slug: 'extended-goatee', matchScore: 87, reasoning: 'x' },
+        { slug: 'full-beard', matchScore: 91.6 },
+        { slug: 'goatee' },
+      ],
+    })
+    const byId = Object.fromEntries(r.beardStyles.map(s => [s.id, s]))
+    expect(byId['prosirana-kozja'].illustrationAvailable).toBe(false)
+    expect(byId['puna-brada'].illustrationAvailable).toBe(true)
+    expect(byId['prosirana-kozja'].matchLabel).toBe('87% poklapanje')
+    expect(byId['puna-brada'].matchScore).toBe(92)
+    expect(byId['kozja-bradica'].matchScore).toBeNull()
+    expect(byId['kozja-bradica'].matchLabel).not.toMatch(/undefined/)
+  })
+})
