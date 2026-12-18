@@ -84,6 +84,15 @@ test('AI rate limit is explained and retry stays available', async () => {
   expect(screen.getByText('Pokušaj ponovo')).not.toBeDisabled();
 });
 
+test('test-mode sketch is never shown as the AI result over the photo', async () => {
+  stylesAPI.generateRealistic.mockResolvedValueOnce({ data: { imageUrl: '/assets/sketches/full-beard.webp', isMock: true } });
+  await captureFrame();
+  fireEvent.click(screen.getByText('✨ Realistični prikaz (AI)'));
+  expect(await screen.findByText(/Test mod: realistični AI prikaz nije uključen/)).toBeInTheDocument();
+  expect(screen.queryByAltText('Poslije — realistični AI prikaz')).not.toBeInTheDocument();
+  expect(screen.getByAltText('Poslije — snimak s AR bradom').getAttribute('src')).toBe('data:image/jpeg;base64,after');
+});
+
 test('AI safety rejection explains that a different photo is needed', async () => {
   stylesAPI.generateRealistic.mockRejectedValueOnce({ response: { status: 422, data: { error: 'AI servis je odbio ovu fotografiju.' } } });
   await captureFrame();

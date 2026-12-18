@@ -88,7 +88,9 @@ export default function ARTryOnPage() {
       const { data } = await stylesAPI.generateRealistic(shot.before, undefined, shot.slug);
       if (request !== aiRequest.current) return;
       if (!data?.imageUrl) throw new Error('AI nije vratio sliku.');
-      setAi({ status: 'done', url: data.imageUrl, mock: !!data.isMock }); setView('ai'); setSplit(50);
+      // Test mode returns the style sketch; never show it over the user's photo.
+      if (data.isMock) { setAi({ status: 'error', error: 'Test mod: realistični AI prikaz nije uključen na ovom serveru (nedostaje REPLICATE_API_TOKEN).' }); return; }
+      setAi({ status: 'done', url: data.imageUrl }); setView('ai'); setSplit(50);
     } catch (error) {
       if (request !== aiRequest.current) return;
       const body = error.response?.data?.error;
@@ -136,7 +138,7 @@ export default function ARTryOnPage() {
         <section className="rounded-xl border border-amber-400/40 bg-gray-900 p-4 space-y-3" aria-label="Realistični AI prikaz">
           {ai.status === 'done' ? <div className="flex flex-wrap gap-2" role="group" aria-label="Vrsta prikaza">
             <button className={`btn ${view === 'ar' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={view === 'ar'} onClick={() => setView('ar')}>AR prikaz</button>
-            <button className={`btn ${view === 'ai' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={view === 'ai'} onClick={() => setView('ai')}>AI prikaz{ai.mock ? ' (demo)' : ''}</button>
+            <button className={`btn ${view === 'ai' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={view === 'ai'} onClick={() => setView('ai')}>AI prikaz</button>
           </div> : <>
             <p className="text-sm text-gray-300">AR je brza orijentacija. Za realističnu fotografiju AI uređuje tvoju bradu u stil <strong>{blueprint.name}</strong>, uključujući zamjenu postojeće brade.</p>
             <p className="text-xs text-gray-500">Snimak se šalje našem serveru i AI servisu samo za ovu obradu. Traje obično 5–15 sekundi.</p>

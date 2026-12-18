@@ -33,7 +33,9 @@ const RealisticBeardGenerator = ({ userPhoto, style, onClose }) => {
   const [styleConfig, setStyleConfig] = useState(null);
   const [generationQuality, setGenerationQuality] = useState(null); // 'preview'|'full'
 
-  const { generate, isGenerating, imageUrl, error, reset, isMock, quality: storeQuality } = useVisualizationStore();
+  const { generate, isGenerating, imageUrl: resultUrl, error, reset, isMock, quality: storeQuality } = useVisualizationStore();
+  // Test mode returns the style sketch; never show it as the user's "after" photo.
+  const imageUrl = isMock ? null : resultUrl;
 
   // ── Fetch per-style config on style change ────────────────────────────────
   useEffect(() => {
@@ -223,7 +225,13 @@ const RealisticBeardGenerator = ({ userPhoto, style, onClose }) => {
               />
             ) : (
               <div className="text-center text-gray-400 p-6">
-                {isWorking ? null : (
+                {isWorking ? null : isMock ? (
+                  <div data-testid="mock-placeholder">
+                    <div className="text-5xl mb-3">🧪</div>
+                    <p className="text-sm font-semibold text-gray-600">Test mod: realistična slika nije generisana</p>
+                    <p className="text-xs mt-1">Fotorealistični prikaz radi tek kad server ima REPLICATE_API_TOKEN.</p>
+                  </div>
+                ) : (
                   <>
                     <div className="text-5xl mb-3">🪞</div>
                     <p className="text-sm">Klikni "Generiši" da vidiš kako bi izgledao sa ovim stilom</p>
@@ -271,9 +279,9 @@ const RealisticBeardGenerator = ({ userPhoto, style, onClose }) => {
       )}
 
       {/* Mock badge */}
-      {isMock && imageUrl && (
+      {isMock && !isWorking && (
         <p className="text-xs text-blue-600 bg-blue-50 rounded-lg px-3 py-2 mb-3">
-          Test mod: prikazuje se demo slika. Dodaj REPLICATE_API_TOKEN za pravo generisanje.
+          Test mod (USE_MOCK_AI=true): AI nije pozvan. Dodaj REPLICATE_API_TOKEN i isključi test mod za pravo generisanje.
         </p>
       )}
 
